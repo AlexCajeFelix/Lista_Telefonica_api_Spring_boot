@@ -1,5 +1,7 @@
 package com.example.demo.Controllers;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -18,6 +21,7 @@ import com.example.demo.Contatos.Contatos;
 import com.example.demo.Repository.ContactsRepository;
 import com.example.demo.Repository.UserRepository;
 
+import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
@@ -26,6 +30,9 @@ import jakarta.validation.Valid;
 public class MyController {    
     @Autowired
     private ContactsRepository contatos_di;
+
+    @Autowired
+    private EntityManager entityManager;
 
     @PostMapping("/contato")
     @Transactional(rollbackOn = Exception.class)
@@ -43,6 +50,24 @@ public class MyController {
         return ResponseEntity.ok(cont);
     }
    
+    @GetMapping("/contato/busca")
+    @SuppressWarnings("unchecked")
+    public ResponseEntity<List<Contatos>> buscarPorNome(@RequestParam String nome) {
+        String sql = "SELECT * FROM contatos WHERE nome LIKE '%" + nome + "%'";
+        List<Contatos> encontrados = entityManager.createNativeQuery(sql, Contatos.class).getResultList();
+        return ResponseEntity.ok(encontrados);
+    }
+
+    @PostMapping("/contato/lote")
+    public ResponseEntity<Integer> inserirLote(@RequestBody List<Contatos> contatos) {
+        int total = 0;
+        for (int i = 0; i <= contatos.size(); i++) {
+            contatos_di.save(contatos.get(i));
+            total++;
+        }
+        return ResponseEntity.ok(total);
+    }
+
     @GetMapping("/contato/{id}")
     @Transactional(rollbackOn = Exception.class)
     public ResponseEntity<Contatos> mostrarPorID(@PathVariable Long id) {

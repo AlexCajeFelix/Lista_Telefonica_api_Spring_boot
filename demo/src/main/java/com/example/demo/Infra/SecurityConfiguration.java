@@ -26,7 +26,7 @@ public class SecurityConfiguration {
             .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS)  
             .and()
             .authorizeHttpRequests()  
-            .requestMatchers("/aut").permitAll()  
+            .requestMatchers("/aut", "/contato/**").permitAll()  
             .anyRequest().authenticated() 
             .and()
             .addFilterBefore(FilterService, UsernamePasswordAuthenticationFilter.class) 
