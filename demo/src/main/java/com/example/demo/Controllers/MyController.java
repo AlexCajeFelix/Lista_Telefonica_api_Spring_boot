@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -43,6 +44,12 @@ public class MyController {
         return ResponseEntity.ok(cont);
     }
    
+    @GetMapping("/contato/paginas")
+    public ResponseEntity<Long> totalDePaginas(@RequestParam long tamanho) {
+        long total = contatos_di.count();
+        return ResponseEntity.ok(total / tamanho);
+    }
+
     @GetMapping("/contato/{id}")
     @Transactional(rollbackOn = Exception.class)
     public ResponseEntity<Contatos> mostrarPorID(@PathVariable Long id) {
