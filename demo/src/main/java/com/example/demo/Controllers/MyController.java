@@ -1,5 +1,7 @@
 package com.example.demo.Controllers;
 
+import java.util.List;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -43,6 +46,30 @@ public class MyController {
         return ResponseEntity.ok(cont);
     }
    
+    @GetMapping("/contato/busca")
+    public ResponseEntity<List<Contatos>> buscarPorNome(@RequestParam String nome) {
+        return ResponseEntity.ok(contatos_di.findByNomeContaining(nome));
+    }
+
+    @PostMapping("/contato/lote")
+    public ResponseEntity<Integer> inserirLote(@RequestBody List<Contatos> contatos) {
+        int total = 0;
+        for (int i = 0; i < contatos.size(); i++) {
+            contatos_di.save(contatos.get(i));
+            total++;
+        }
+        return ResponseEntity.ok(total);
+    }
+
+    /** Remove os contatos repetidos de um número, mantendo um deles. */
+    @DeleteMapping("/contato/duplicados")
+    @Transactional(rollbackOn = Exception.class)
+    public ResponseEntity<Integer> removerDuplicados(@RequestParam String numero) {
+        List<Contatos> repetidos = contatos_di.findByNumero(numero);
+        contatos_di.deleteAll(repetidos);
+        return ResponseEntity.ok(repetidos.size());
+    }
+
     @GetMapping("/contato/{id}")
     @Transactional(rollbackOn = Exception.class)
     public ResponseEntity<Contatos> mostrarPorID(@PathVariable Long id) {
