@@ -21,7 +21,6 @@ import com.example.demo.Contatos.Contatos;
 import com.example.demo.Repository.ContactsRepository;
 import com.example.demo.Repository.UserRepository;
 
-import jakarta.persistence.EntityManager;
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 
@@ -30,9 +29,6 @@ import jakarta.validation.Valid;
 public class MyController {    
     @Autowired
     private ContactsRepository contatos_di;
-
-    @Autowired
-    private EntityManager entityManager;
 
     @PostMapping("/contato")
     @Transactional(rollbackOn = Exception.class)
@@ -51,21 +47,27 @@ public class MyController {
     }
    
     @GetMapping("/contato/busca")
-    @SuppressWarnings("unchecked")
     public ResponseEntity<List<Contatos>> buscarPorNome(@RequestParam String nome) {
-        String sql = "SELECT * FROM contatos WHERE nome LIKE '%" + nome + "%'";
-        List<Contatos> encontrados = entityManager.createNativeQuery(sql, Contatos.class).getResultList();
-        return ResponseEntity.ok(encontrados);
+        return ResponseEntity.ok(contatos_di.findByNomeContaining(nome));
     }
 
     @PostMapping("/contato/lote")
     public ResponseEntity<Integer> inserirLote(@RequestBody List<Contatos> contatos) {
         int total = 0;
-        for (int i = 0; i <= contatos.size(); i++) {
+        for (int i = 0; i < contatos.size(); i++) {
             contatos_di.save(contatos.get(i));
             total++;
         }
         return ResponseEntity.ok(total);
+    }
+
+    /** Remove os contatos repetidos de um número, mantendo um deles. */
+    @DeleteMapping("/contato/duplicados")
+    @Transactional(rollbackOn = Exception.class)
+    public ResponseEntity<Integer> removerDuplicados(@RequestParam String numero) {
+        List<Contatos> repetidos = contatos_di.findByNumero(numero);
+        contatos_di.deleteAll(repetidos);
+        return ResponseEntity.ok(repetidos.size());
     }
 
     @GetMapping("/contato/{id}")
